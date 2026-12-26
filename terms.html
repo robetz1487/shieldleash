@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Use — ShieldLeash</title>
+<meta name="description" content="ShieldLeash terms of use: unaudited hackathon demo, not financial advice.">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --surface: #121a22;
+    --border: #22303d;
+    --text: #e6edf3;
+    --muted: #93a5b5;
+    --accent: #f0b90b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .brand { font-size: 0.95rem; color: var(--muted); margin-bottom: 0.5rem; }
+  h1 { font-size: 1.9rem; margin: 0 0 0.25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 0.5rem; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); }
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">🛡️ <a href="index.html">ShieldLeash</a> — private payments for AI agents, with human-set limits</p>
+  <h1>Terms of Use</h1>
+  <p class="muted">Last updated: December 2026 · Hackathon demo</p>
+
+  <div class="callout">
+    <strong>The short version:</strong> ShieldLeash is an unaudited hackathon
+    demo. Its policy layer and AnomaPay address tools work today; shielded
+    sending is not live yet. Don't put real funds anywhere near the demo, and
+    don't treat anything here as financial advice.
+  </div>
+
+  <h2>What ShieldLeash is</h2>
+  <p>
+    ShieldLeash is a static web demo built for the BNB Chain Privacy
+    Hackathon (AnomaPay track). It demonstrates a policy layer for AI-agent
+    payments — per-transaction and daily limits, a recipient allowlist,
+    approval thresholds, expiry, and revoke/pause — evaluated by a
+    deterministic policy engine, together with AnomaPay SDK address tools
+    (keyring creation, Pay Address validation and decoding via
+    <code>@anomaorg/anoma-app-sdk</code>).
+  </p>
+
+  <h2>What is not live yet</h2>
+  <p>
+    Actual shielded sending — mint, balance lookup, shielded transfer, and
+    burn — is <strong>not live</strong>. It plugs in once Heliax-issued
+    backend/indexer credentials are issued. Until then, payment intents in
+    this demo are simulations evaluated against your policy; they do not move
+    funds, and any balance-like figure shown must not be read as a real
+    on-chain balance.
+  </p>
+
+  <h2>Demo keyring — no real funds</h2>
+  <p>
+    The keyring created in this demo is session-only and exists to demonstrate
+    Pay Address creation. <strong>Never send real funds to a demo Pay
+    Address</strong>, never reuse demo key material in any other wallet or
+    service, and understand that session key material is discarded when the
+    session ends — funds sent to it would be unrecoverable.
+  </p>
+
+  <h2>Unaudited software, used at your own risk</h2>
+  <ul>
+    <li>ShieldLeash is experimental hackathon software. It has not been
+      security-audited and is provided "as is", without warranties of any
+      kind.</li>
+    <li>In this demo the policy engine runs in your browser. That is a
+      demonstration boundary, not production enforcement: do not rely on this
+      demo to constrain a real agent holding real funds.</li>
+    <li>Shielded-pool privacy has public edges: shielding (mint) and
+      unshielding (burn) are visible on-chain; only transfers inside the pool
+      are private. ShieldLeash makes no guarantee of anonymity.</li>
+    <li>To the maximum extent permitted by law, the authors are not liable for
+      any loss arising from use of this demo.</li>
+  </ul>
+
+  <h2>Not financial advice</h2>
+  <p>
+    Nothing in ShieldLeash — including limits, examples, or demo amounts — is
+    financial, investment, legal, or tax advice, or a recommendation to buy,
+    sell, or hold any asset. Cryptocurrency transactions are irreversible and
+    risky; do your own research and consider qualified professional advice.
+  </p>
+
+  <h2>No affiliation</h2>
+  <p>
+    ShieldLeash is an independent hackathon project. It is not affiliated
+    with, sponsored by, or endorsed by Anoma, Heliax, BNB Chain, or HackQuest.
+    All trademarks belong to their respective owners.
+  </p>
+
+  <h2>Acceptable use</h2>
+  <p>
+    Use ShieldLeash only for lawful purposes. You are responsible for
+    complying with the laws and regulations that apply to you, including any
+    rules on privacy-enhancing technologies and agent-operated payments in
+    your jurisdiction.
+  </p>
+
+  <h2>Changes</h2>
+  <p>
+    These terms may be updated as the project evolves — in particular if live
+    shielded sending, a backend, or a bot interface is added. Continued use
+    after an update means you accept the revised terms.
+  </p>
+
+  <footer>
+    <p>See also the <a href="privacy.html">Privacy Policy</a>: no server, your
+    data stays in your browser.</p>
+    <p><a href="index.html">← Back to ShieldLeash</a> · <a href="privacy.html">Privacy Policy</a></p>
+  </footer>
+</main>
+</body>
+</html>

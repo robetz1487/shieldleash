@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShieldLeash — Private payments for AI agents, with human-set limits</title>
+<meta name="description" content="ShieldLeash is a policy layer for AnomaPay shielded payments: give an AI agent a leash — limits, allowlist, approvals, revoke — with a private audit log and selective-disclosure receipts.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><img src="logo.svg" alt="" width="30" height="30"> ShieldLeash</a>
+  <nav class="topnav">
+    <a href="#policy" data-i18n="nav_policy">Policy</a>
+    <a href="#simulator" data-i18n="nav_simulator">Agent simulator</a>
+    <a href="#approvals" data-i18n="nav_approvals">Approvals</a>
+    <a href="#audit" data-i18n="nav_audit">Audit log</a>
+    <a href="#sdk" data-i18n="nav_sdk">AnomaPay tools</a>
+  </nav>
+  <button id="langToggle" class="btn btn-ghost" type="button">Bahasa Indonesia</button>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <p class="eyebrow" data-i18n="hero_eyebrow">BNB Chain Privacy Hackathon · AnomaPay track</p>
+    <h1 data-i18n="hero_title">Private payments for AI agents, with human-set limits.</h1>
+    <p class="lede" data-i18n="hero_lede">ShieldLeash puts a leash on an AI agent that pays through AnomaPay's shielded pool. You set per-transaction and daily limits, an allowlist of Pay Addresses, an approval threshold, and an expiry. The agent proposes; a deterministic policy engine decides — Allow, Needs approval, or Blocked — and every decision lands in a private audit log you can selectively disclose.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#simulator" data-i18n="hero_try">Try the agent simulator</a>
+      <a class="btn btn-ghost" href="#privacy-panel" data-i18n="hero_privacy">Who sees what?</a>
+    </div>
+    <div class="status-banner" role="note">
+      <strong data-i18n="status_title">Honest status:</strong>
+      <span data-i18n="status_body">The policy layer and the real AnomaPay SDK address tools (keyring + Pay Address validation) work today. Actual shielded sending plugs in once Heliax-issued backend/indexer credentials are issued — this demo never fakes a transfer or a balance. Demo data is labeled “demo”.</span>
+    </div>
+  </section>
+
+  <!-- Policy builder -->
+  <section id="policy" class="card">
+    <h2 data-i18n="policy_title">1 · Set the leash (policy)</h2>
+    <p class="muted" data-i18n="policy_sub">These rules are enforced by a pure policy engine (policy.js) with 22 automated tests. Amounts are in USDT for this demo.</p>
+    <div class="grid grid-4">
+      <label class="field"><span data-i18n="per_tx">Per-transaction limit</span>
+        <input id="perTxLimit" type="number" min="0" step="1" value="100"></label>
+      <label class="field"><span data-i18n="daily">Daily limit</span>
+        <input id="dailyLimit" type="number" min="0" step="1" value="250"></label>
+      <label class="field"><span data-i18n="threshold">Approval threshold (above → ask me)</span>
+        <input id="approvalThreshold" type="number" min="0" step="1" value="50"></label>
+      <label class="field"><span data-i18n="expiry">Policy expiry</span>
+        <input id="expiryDate" type="date"></label>
+    </div>
+    <div class="row wrap">
+      <button id="pauseBtn" class="btn btn-warn" type="button" data-i18n="pause">Pause agent</button>
+      <button id="revokeBtn" class="btn btn-danger" type="button" data-i18n="revoke">Revoke leash</button>
+      <span id="policyState" class="pill pill-ok"></span>
+      <span class="muted"><span data-i18n="spent_today">Spent today (demo)</span>: <strong id="spentToday">0</strong> USDT</span>
+      <button id="resetDayBtn" class="btn btn-ghost btn-small" type="button" data-i18n="reset_day">Reset day (demo)</button>
+    </div>
+    <p id="policyProblems" class="problems" hidden></p>
+
+    <h3 data-i18n="allowlist_title">Recipient allowlist</h3>
+    <p class="muted" data-i18n="allowlist_sub">The agent may only pay these AnomaPay Pay Addresses. Demo entries are labeled; add a real Pay Address and it is validated with the AnomaPay SDK.</p>
+    <ul id="allowlist" class="allowlist"></ul>
+    <form id="allowlistForm" class="row wrap">
+      <input id="allowName" type="text" required maxlength="60" data-i18n-ph="allow_name_ph" placeholder="Friendly name, e.g. Alice (creator)">
+      <input id="allowAddress" type="text" required data-i18n-ph="allow_addr_ph" placeholder="AnomaPay Pay Address">
+      <button class="btn btn-primary" type="submit" data-i18n="allow_add">Add to allowlist</button>
+    </form>
+    <p id="allowlistMsg" class="muted" aria-live="polite"></p>
+  </section>
+
+  <!-- Agent simulator -->
+  <section id="simulator" class="card">
+    <h2 data-i18n="sim_title">2 · Agent simulator</h2>
+    <p class="muted" data-i18n="sim_sub">Pretend to be the AI agent. Each preset sends a payment intent through the policy engine exactly as a real agent would.</p>
+    <div class="preset-grid" id="presets"></div>
+    <form id="customIntent" class="grid grid-3">
+      <label class="field"><span data-i18n="custom_recipient">Recipient (allowlist)</span>
+        <select id="customRecipient"></select></label>
+      <label class="field"><span data-i18n="custom_amount">Amount (USDT)</span>
+        <input id="customAmount" type="number" min="0" step="0.01" value="25" required></label>
+      <label class="field"><span data-i18n="custom_note">Note</span>
+        <input id="customNote" type="text" maxlength="120" data-i18n-ph="custom_note_ph" placeholder="What is this payment for?"></label>
+      <button class="btn btn-primary" type="submit" data-i18n="custom_send">Propose payment intent</button>
+    </form>
+    <div id="decisionBox" class="decision" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- Approval queue -->
+  <section id="approvals" class="card">
+    <h2 data-i18n="appr_title">3 · Approval queue</h2>
+    <p class="muted" data-i18n="appr_sub">Intents above your approval threshold wait here. Approving counts the amount toward today's spent total. (No real transfer happens in this demo — see honest status above.)</p>
+    <ul id="approvalQueue" class="queue"></ul>
+    <p id="queueEmpty" class="muted" data-i18n="appr_empty">Nothing waiting. Run the “over threshold” preset in the simulator.</p>
+  </section>
+
+  <!-- Audit log + selective disclosure -->
+  <section id="audit" class="card">
+    <h2 data-i18n="audit_title">4 · Private audit log &amp; selective disclosure</h2>
+    <p class="muted" data-i18n="audit_sub">Every decision is recorded locally in your browser — nothing is uploaded. Export a receipt revealing only the fields you choose: privacy with accountability.</p>
+    <ul id="auditLog" class="audit"></ul>
+    <p id="auditEmpty" class="muted" data-i18n="audit_empty">No decisions yet. Run a simulator preset.</p>
+    <div id="receiptPanel" hidden>
+      <h3 data-i18n="receipt_title">Receipt export</h3>
+      <div class="row wrap" id="receiptFields">
+        <label><input type="checkbox" data-field="decision" checked> <span data-i18n="f_decision">Decision</span></label>
+        <label><input type="checkbox" data-field="amount" checked> <span data-i18n="f_amount">Amount</span></label>
+        <label><input type="checkbox" data-field="recipient"> <span data-i18n="f_recipient">Recipient</span></label>
+        <label><input type="checkbox" data-field="reason" checked> <span data-i18n="f_reason">Reasons</span></label>
+        <label><input type="checkbox" data-field="note"> <span data-i18n="f_note">Note</span></label>
+        <label><input type="checkbox" data-field="timestamp"> <span data-i18n="f_timestamp">Timestamp</span></label>
+      </div>
+      <pre id="receiptOut" class="receipt"></pre>
+      <button id="copyReceipt" class="btn btn-primary" type="button" data-i18n="copy_receipt">Copy receipt JSON</button>
+      <span id="copyMsg" class="muted" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- SDK tools -->
+  <section id="sdk" class="card">
+    <h2 data-i18n="sdk_title">5 · Real AnomaPay SDK tools</h2>
+    <p class="muted" data-i18n="sdk_sub">These use the official @anomaorg/anoma-app-sdk (pinned 2.0.1), loaded lazily in your browser: createUserKeyring, getPayAddressFromKeyring, isValidPayAddress, decodePayAddress.</p>
+    <div class="row wrap">
+      <button id="createKeyring" class="btn btn-primary" type="button" data-i18n="sdk_create">Create demo Pay Address</button>
+      <span id="sdkStatus" class="pill pill-muted"></span>
+    </div>
+    <p class="warn" data-i18n="sdk_warn">Demo keyring only: generated in memory for this session, private keys are never shown or stored. Never send real funds to it.</p>
+    <p id="myPayAddress" class="mono break" hidden></p>
+    <form id="validateForm" class="row wrap">
+      <input id="validateInput" type="text" data-i18n-ph="sdk_validate_ph" placeholder="Paste any Pay Address to validate / decode">
+      <button class="btn btn-ghost" type="submit" data-i18n="sdk_validate">Validate + decode</button>
+    </form>
+    <div id="validateOut" class="mono break" aria-live="polite"></div>
+  </section>
+
+  <!-- Who sees what -->
+  <section id="privacy-panel" class="card">
+    <h2 data-i18n="who_title">Who sees what?</h2>
+    <div class="grid grid-3">
+      <div class="who who-public">
+        <h3 data-i18n="who_shield_t">Shielding (public edge)</h3>
+        <p data-i18n="who_shield_b">Depositing ERC-20 into AnomaPay (Permit2 mint) is a normal public BSC transaction: anyone can see your wallet shielded some amount.</p>
+      </div>
+      <div class="who who-private">
+        <h3 data-i18n="who_inside_t">Shielded transfer (private)</h3>
+        <p data-i18n="who_inside_b">Inside the encrypted resource pool, a transfer hides sender, amount, and recipient. Your agent's payouts don't reveal who you pay or how much.</p>
+      </div>
+      <div class="who who-public">
+        <h3 data-i18n="who_unshield_t">Unshielding (public edge)</h3>
+        <p data-i18n="who_unshield_b">Withdrawing (burn) back to an EVM wallet is public again. Privacy lives between the edges — ShieldLeash governs what happens inside.</p>
+      </div>
+    </div>
+    <p class="muted" data-i18n="who_leash">ShieldLeash adds the missing piece for agents: even though outsiders can't see the payment, you keep full control — limits, allowlist, approvals, revoke — plus an audit log only you can disclose from.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>ShieldLeash — hackathon demo, unaudited, no real funds. Not affiliated with Anoma, Heliax, or BNB Chain.
+  <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</footer>
+
+<script src="policy.js"></script>
+<script src="sdk.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
